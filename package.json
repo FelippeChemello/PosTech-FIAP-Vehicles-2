@@ -1,0 +1,20 @@
+{
+  "name": "vehicle-resale-platform",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev:management": "pnpm --filter management-service dev",
+    "dev:sales": "pnpm --filter sales-service dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "test:coverage": "pnpm --filter management-service test:coverage && echo '\n\n' && pnpm --filter sales-service test:coverage",
+    "docker:up": "docker compose up",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f"
+  },
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "typescript": "^5.3.3"
+  }
+}

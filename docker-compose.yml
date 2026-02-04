@@ -1,0 +1,82 @@
+version: '3.8'
+
+services:
+  management-db:
+    image: postgres:16-alpine
+    container_name: management-db
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: management_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - management-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d management_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - vehicle-resale-network
+
+  sales-db:
+    image: postgres:16-alpine
+    container_name: sales-db
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: sales_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - sales-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d sales_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - vehicle-resale-network
+
+  management-service:
+    build:
+      context: .
+      dockerfile: ./apps/management-service/Dockerfile
+    container_name: management-service
+    ports:
+      - "3000:3000"
+    depends_on:
+      management-db:
+        condition: service_healthy
+      sales-service:
+        condition: service_started
+    env_file:
+      - apps/management-service/.env
+    restart: unless-stopped
+    networks:
+      - vehicle-resale-network
+
+  sales-service:
+    build:
+      context: .
+      dockerfile: ./apps/sales-service/Dockerfile
+    container_name: sales-service
+    ports:
+      - "3001:3001"
+    depends_on:
+      sales-db:
+        condition: service_healthy
+    env_file:
+      - apps/sales-service/.env
+    restart: unless-stopped
+    networks:
+      - vehicle-resale-network
+
+volumes:
+  management-data:
+  sales-data:
+
+networks:
+  vehicle-resale-network:
+    driver: bridge

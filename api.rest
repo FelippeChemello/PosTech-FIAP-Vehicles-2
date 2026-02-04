@@ -1,0 +1,114 @@
+@managementURL = http://localhost:3000
+@salesURL = http://localhost:3001
+
+@vehicleId = {{createVehicle.response.body.id}}
+@saleId = {{createSale.response.body.id}}
+@paymentCode = {{createSale.response.body.paymentCode}}
+
+###
+
+# @name createVehicle
+
+POST http://localhost:3000/api/vehicles
+Content-Type: application/json
+
+{
+  "brand": "Toyota",
+  "model": "Corolla",
+  "year": 2023,
+  "color": "Blue",
+  "price": 82000
+}
+
+###
+
+# @name createAnotherVehicle
+
+POST http://localhost:3000/api/vehicles
+Content-Type: application/json
+
+{
+  "brand": "Honda",
+  "model": "Civic",
+  "year": 2024,
+  "color": "White",
+  "price": 95000
+}
+
+###
+
+# @name createBudgetVehicle
+
+POST http://localhost:3000/api/vehicles
+Content-Type: application/json
+
+{
+  "brand": "Ford",
+  "model": "Fiesta",
+  "year": 2021,
+  "color": "Red",
+  "price": 55000
+}
+
+###
+
+# @name listAllVehicles
+GET http://localhost:3000/api/vehicles
+
+
+###
+
+# @name getVehicleById
+GET http://localhost:3000/api/vehicles/{{vehicleId}}
+
+###
+
+# @name updateVehicle
+PUT http://localhost:3000/api/vehicles/{{vehicleId}}
+Content-Type: application/json
+
+{
+  "color": "Black",
+  "price": 80000
+}
+
+
+###
+
+# @name listAvailableVehicles
+
+GET {{salesURL}}/api/vehicles/available
+
+###
+
+# @name listSoldVehicles
+
+GET {{salesURL}}/api/vehicles/sold
+
+###
+
+# @name createSale
+
+POST {{salesURL}}/api/sales
+Content-Type: application/json
+
+{
+  "vehicleId": "{{vehicleId}}",
+  "buyerCpf": "123.456.789-00",
+  "saleDate": "2026-02-04T18:30:00Z"
+}
+
+###
+
+GET {{salesURL}}/api/sales/{{saleId}}
+
+###
+
+POST {{salesURL}}/api/webhooks/payment
+Content-Type: application/json
+
+{
+  "paymentCode": "{{paymentCode}}",
+  "status": "approved",
+  "processedAt": "2026-02-04T18:35:00Z"
+}

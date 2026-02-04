@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Vehicle {
+  id              String   @id
+  brand           String
+  model           String
+  year            Int
+  color           String
+  price           Decimal  @db.Decimal(10, 2)
+  status          String   @default("available")
+  sale            Sale?
+  createdAt       DateTime
+  updatedAt       DateTime @updatedAt
+
+  @@index([status])
+  @@index([price])
+  @@map("vehicles")
+}
+
+model Sale {
+  id              String   @id @default(uuid())
+  vehicleId       String   @unique
+  vehicle         Vehicle  @relation(fields: [vehicleId], references: [id])
+  buyerCpf        String
+  saleDate        DateTime
+  saleStatus      String   @default("reserved")
+  paymentStatus   String   @default("pending")
+  paymentCode     String   @unique
+  totalAmount     Decimal  @db.Decimal(10, 2)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([saleStatus])
+  @@index([paymentStatus])
+  @@index([paymentCode])
+  @@map("sales")
+}
